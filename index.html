@@ -698,11 +698,11 @@ async function muat(daftar) {
   berkas = []; gambarFile();
   for (const f of daftar) {
     try { baru.push({ nama: f.name, hal: await bacaFile(f, t => { if (ke === giliran) $('statusFile').textContent = 'Membaca ' + t; }) }); }
-    catch (e) { gagal.push(f.name); }
+    catch (e) { gagal.push(f.name + (e?.message === 'lebih dari 500 halaman' ? ' (lebih dari 500 halaman)' : '')); }
     if (ke !== giliran) return;
   }
   berkas = baru;
-  $('statusFile').textContent = gagal.length ? `Gagal dibaca: ${gagal.join(', ')}. Pastikan PDF tidak berpassword atau rusak.` : 'Selesai. Periksa warna tiap halaman sebelum dimasukkan ke nota.';
+  $('statusFile').textContent = gagal.length ? `Gagal dibaca: ${gagal.join(', ')}. Batasnya 500 halaman, dan PDF tidak boleh berpassword atau rusak.` : 'Selesai. Periksa warna tiap halaman sebelum dimasukkan ke nota.';
   gambarFile();
 }
 $('file').onchange = e => muat([...e.target.files]);
@@ -746,6 +746,7 @@ draw = () => {
 };
 draw();
 $('fmt').value = 'jpg';
+$('fmt').onchange();
 $('cp').hidden = true;
 </script>
 <script type="text/plain" id="pdfLib">/**
