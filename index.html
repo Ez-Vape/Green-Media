@@ -48,6 +48,15 @@ nav button{flex:1;padding:12px 4px}
 .pil button{flex:1 1 90px;padding:12px 8px}
 button[aria-pressed="true"]{outline:3px solid #1f7a4d;font-weight:700}
 @media(prefers-color-scheme:dark){nav{background:#17271d}}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tab button{padding:12px}
+.tab button[aria-pressed="true"]{background:#1f7a4d;color:#fff;outline:0}
+.pil{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.pil button{min-height:46px}
+button:disabled{opacity:.45}
+input[type=file]{width:100%}
+#rinciFile td:last-child,#daftar td:not(:first-child){text-align:right}
+#kosong{text-align:center;opacity:.7}
 </style>
 <link rel="manifest" href="manifest.json">
 </head>
@@ -699,6 +708,41 @@ $('halFile').onchange = e => { const { b, j } = e.target.dataset; berkas[b].hal[
 $('tambahFile').onclick = () => { st.items.push(...rincian()); kosongkan(); draw(); $('statusFile').textContent = 'Sudah masuk ke nota.'; };
 $('clr').addEventListener('click', kosongkan);
 gambarFile();
+</script>
+<script>
+// opsi file baru muncul setelah file terbaca
+const gambarFileAsli = gambarFile;
+gambarFile = () => {
+  gambarFileAsli();
+  const ada = berkas.length > 0;
+  for (const e of [$('opsiFile'), document.querySelector('label[for=rangkap]'), $('rangkap'), $('halFile'), $('rinciFile'), $('tambahFile')]) e.hidden = !ada;
+};
+gambarFile();
+// dua cara hitung: pilih layanan atau dari file
+const tab = document.createElement('div'); tab.className = 'tab';
+tab.innerHTML = '<button data-t="manual">Pilih layanan</button><button data-t="file">Dari file</button>';
+kartuFile.before(tab);
+function bukaTab(t) {
+  kartuFile.hidden = t !== 'file'; kartu('kat').hidden = t !== 'manual';
+  tab.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+}
+tab.onclick = e => e.target.dataset.t && bukaTab(e.target.dataset.t);
+bukaTab('manual');
+// pembayaran dan nota baru muncul setelah ada pesanan
+const kosong = document.createElement('p'); kosong.id = 'kosong'; kosong.textContent = 'Belum ada pesanan.';
+$('items').before(kosong);
+kartu('items').querySelector('h2').textContent = 'Pesanan';
+$('add').textContent = '+ Barang lain';
+const drawAsli = draw;
+draw = () => {
+  drawAsli();
+  const nol = !st.items.length;
+  kosong.hidden = !nol;
+  for (const e of [kartu('items').querySelector('.tot'), $('bayar').parentNode, $('cepat'), $('bulat'), $('kembali'), kartu('prev')]) e.hidden = nol;
+};
+draw();
+$('fmt').value = 'jpg';
+$('cp').hidden = true;
 </script>
 </body>
 </html>
