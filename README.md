@@ -10,8 +10,6 @@ Aplikasi kasir berbasis web untuk toko fotocopy, print, dan foto. Bisa dipasang 
 - **Pricelist:** pencarian dan bagikan sebagai gambar
 - **Pengaturan:** data toko, ubah harga, cadangkan dan pulihkan harga
 
-- Hitung harga print dari file PDF atau gambar (bisa offline, memakai PDF.js berlisensi Apache-2.0)
-
 ## Berkas
 `index.html`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `README.md`
 
